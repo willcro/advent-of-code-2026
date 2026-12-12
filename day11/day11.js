@@ -70,59 +70,6 @@ function lineToBackwardFunction(line) {
     }
 }
 
-function lineToBackwardBucketFunction(line) {
-    if (ADD_REGEX.test(line)) {
-        const match = ADD_REGEX.exec(line);
-        const adder = match[1] * 1;
-        return (bucket) => {
-            let shiftedBucket = { min: bucket.min - adder, max: bucket.max - adder };
-            if (match[3] == "<") {
-                let number = match[4] * 1;
-                if (number > shiftedBucket.min && number <= shiftedBucket.max) {
-                    return [{ min: shiftedBucket.min, max: number - 1 }, { min: number, max: shiftedBucket.max }];
-                } else {
-                    return [shiftedBucket];
-                }
-            } else if (match[3] == ">") {
-                let number = match[4] * 1;
-                if (number >= shiftedBucket.min && number < shiftedBucket.max) {
-                    return [{ min: shiftedBucket.min, max: number }, { min: number + 1, max: shiftedBucket.max }];
-                } else {
-                    return [shiftedBucket];
-                }
-            } else {
-                return [shiftedBucket];
-            }
-        }
-
-    }
-
-    if (SUB_REGEX.test(line)) {
-        const match = SUB_REGEX.exec(line);
-        const adder = match[1] * 1;
-        return (bucket) => {
-            let shiftedBucket = { min: -1 * (bucket.max - adder), max: -1 * (bucket.min - adder) };
-            if (match[3] == "<") {
-                let number = match[4] * 1;
-                if (number > shiftedBucket.min && number <= shiftedBucket.max) {
-                    return [{ min: shiftedBucket.min, max: number - 1 }, { min: number, max: shiftedBucket.max }];
-                } else {
-                    return [shiftedBucket];
-                }
-            } else if (match[3] == ">") {
-                let number = match[4] * 1;
-                if (number >= shiftedBucket.min && number < shiftedBucket.max) {
-                    return [{ min: shiftedBucket.min, max: number }, { min: number + 1, max: shiftedBucket.max }];
-                } else {
-                    return [shiftedBucket];
-                }
-            } else {
-                return [shiftedBucket];
-            }
-        }
-    }
-}
-
 function lineToBucketFunction(line) {
     if (ADD_REGEX.test(line)) {
         const match = ADD_REGEX.exec(line);
@@ -174,7 +121,7 @@ function lineToBucketFunction(line) {
                 } else if (bucket.max <= number) {
                     return [{ min: bucket.min, max: bucket.max, count: bucket.count }];
                 } else {
-                    return [{ min: adder - bucket.max , max: adder - bucket.min, count: bucket.count }];
+                    return [{ min: adder - bucket.max, max: adder - bucket.min, count: bucket.count }];
                 }
             } else {
                 return [{ min: adder - bucket.max, max: adder - bucket.min, count: bucket.count }];
@@ -185,11 +132,13 @@ function lineToBucketFunction(line) {
     }
 }
 
-function part1() {
-    return lines.map(lineToFowardFunction).reduce((a, b) => b(a), 2026);
+function part1(input) {
+    return lines.map(lineToFowardFunction).reduce((a, b) => b(a), input);
 }
 
-function part2() {
+// works for practice, but not real input
+// kept for posterity
+function part2Old() {
     const forwardFunctions = lines.map(lineToFowardFunction).reverse();
     const backwardFunctions = lines.map(lineToBackwardFunction).reverse();
     let accs = [2026];
@@ -209,20 +158,16 @@ function part2() {
     return accs.sort((a, b) => a - b);
 }
 
-let answers = [412, 415, 416, 421, 422, 423, 424, 429, 430, 433, 438, 441, 442, 447,
-    448, 449, 450, 455, 456, 459, 460, 463, 464, 469, 470, 471, 472, 477,
-    478, 481, 486, 489, 490, 495, 496, 497, 498, 503, 504, 507];
-
 function createRanges(list) {
     let flattened = [];
-    list.forEach(it => flattened.push({min: it, max: it, count: 0}));
+    list.forEach(it => flattened.push({ min: it, max: it, count: 0 }));
 
     for (let i = 0; i < list.length - 1; i++) {
         const min = list[i] + 1;
         const max = list[i + 1] - 1;
 
         if (min <= max) {
-            flattened.push({min, max, count: 0});
+            flattened.push({ min, max, count: 0 });
         }
     }
 
@@ -253,14 +198,15 @@ function flattenBuckets(buckets) {
     return flattened;
 }
 
-function part2Attempt2(goal) {
+function part2(goal) {
     let start = [{ min: -Infinity, max: Infinity, count: 1 }];
-    let buckets = lines.map(lineToBucketFunction).reduce((buckets, func) => flattenBuckets(buckets.flatMap(func)), start).sort((a, b) => a.min - b.min);
+    let buckets = lines.map(lineToBucketFunction)
+        .reduce((buckets, func) => flattenBuckets(buckets.flatMap(func)), start);
 
     return buckets.filter(bucket => bucket.min <= goal && bucket.max >= goal)[0].count;
 }
 
-console.log(part1());
+console.log(part1(2026));
 
-console.log(part2Attempt2(2026));
+console.log(part2(2026));
 
